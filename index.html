@@ -59,6 +59,12 @@
       flex-wrap: wrap;
     }
 
+    .header-left {
+      grid-column: 1;
+      justify-self: start;
+      justify-content: flex-start;
+    }
+
     .header-nav {
       grid-column: 2;
       justify-content: center;
@@ -72,23 +78,18 @@
 
     @media (max-width: 720px) {
       header {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 8px 12px;
-        gap: 8px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        padding: 8px 10px;
+        gap: 6px;
       }
       .header-nav {
-        gap: 6px;
+        gap: 4px;
       }
       .btn-header.btn-header-nav {
         width: auto;
-        padding: 6px 12px;
-        font-size: 0.84rem;
-      }
-      .header-tools {
-        justify-self: auto;
-        justify-content: center;
+        padding: 6px 9px;
+        font-size: 0.78rem;
       }
     }
 
@@ -1885,20 +1886,35 @@
 </div>
 
 <header>
+  <div class="header-actions header-left">
+    <button type="button" class="btn-header" onclick="openSettingsModal()" title="Configuración" aria-label="Configuración">⚙️</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+  </div>
   <div class="header-actions header-nav">
     <button type="button" class="btn-header btn-header-nav" id="btnCandidatesOnlyView" onclick="toggleCandidatesOnlyView()" title="Ver solo fichas de candidatos">Candidatos</button>
     <button type="button" class="btn-header btn-header-nav" id="btnVacanciesView" onclick="toggleVacanciesView()" title="Vacantes">Vacantes</button>
     <button type="button" class="btn-header btn-header-nav" id="btnClientsView" onclick="toggleClientsView()" title="Cuentas">Cuentas</button>
   </div>
   <div class="header-actions header-tools">
-    <button type="button" class="btn-header" id="btnGeminiApiKey" onclick="openGeminiApiKeyModal()" title="Configurar API Key de Gemini" aria-label="Configurar API Key de Gemini">🔑</button>
-    <button type="button" class="btn-header" onclick="openReportTemplateModal()" title="Actualizar plantilla Word (.docx) de reporte" aria-label="Actualizar plantilla Word (.docx) de reporte">📄</button>
-    <button type="button" class="btn-header" onclick="exportBackup()" title="Exportar Respaldo (JSON)" aria-label="Exportar Respaldo (JSON)">💾</button>
-    <button type="button" class="btn-header" onclick="document.getElementById('importFile').click()" title="Importar Respaldo" aria-label="Importar Respaldo">📂</button>
     <button type="button" class="btn-header" id="btnSupabaseLogout" style="display:none;" onclick="logoutSupabase()" title="Cerrar sesión" aria-label="Cerrar sesión">🚪</button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
   </div>
 </header>
+
+<!-- MODAL DE CONFIGURACIÓN GENERAL -->
+<div class="modal-backdrop" id="settingsModal" style="z-index: 240;" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal" style="max-width: 380px;">
+    <div class="modal-header">
+      <strong>⚙️ Configuración</strong>
+      <button type="button" class="btn-outline btn-sm" onclick="closeSettingsModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="btn-outline" id="btnGeminiApiKey" style="justify-content:center;" onclick="closeSettingsModal(); openGeminiApiKeyModal();">API Key</button>
+      <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeSettingsModal(); openReportTemplateModal();">Documentos globales</button>
+      <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeSettingsModal(); exportBackup();">Exportar respaldo</button>
+      <button type="button" class="btn-outline" style="justify-content:center;" onclick="closeSettingsModal(); document.getElementById('importFile').click();">Importar respaldo</button>
+    </div>
+  </div>
+</div>
 
 <!-- VISTA PRINCIPAL (ACTIVOS + FORMULARIO) -->
 <div class="container" id="mainWorkspaceView">
@@ -2372,27 +2388,25 @@
 <div class="modal-backdrop" id="reportTemplateModal" onclick="if(event.target===this) closeReportTemplateModal()">
   <div class="modal" style="max-width: 600px;">
     <div class="modal-header">
-      <strong>📄 Reporte de candidato</strong>
+      <strong>Documentos globales</strong>
       <button type="button" class="btn-outline btn-sm" onclick="closeReportTemplateModal()" aria-label="Cerrar">✕</button>
     </div>
     <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
       <div style="background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display:flex; flex-direction:column; gap:6px;">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--primary);">Plantilla activa actualmente:</div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary);">Formato de reporte activo:</div>
         <div id="activeDocxTemplateInfo" style="font-size:0.9rem; font-weight:600; color:var(--text);">FORMATO REPORTE.docx (Predeterminada)</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input type="file" id="uploadDocxTemplateInput" accept=".docx" style="display:none;" onchange="handleDocxTemplateUpload(event)" />
-        <button type="button" class="btn-primary" onclick="document.getElementById('uploadDocxTemplateInput').click()">📤 Subir nuevo formato (.docx)</button>
-        <button type="button" class="btn-outline" onclick="downloadActiveDocxTemplate()">⬇️ Descargar plantilla actual</button>
+        <button type="button" class="btn-primary" onclick="document.getElementById('uploadDocxTemplateInput').click()">Subir nuevo archivo</button>
       </div>
       <div style="background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display:flex; flex-direction:column; gap:6px;">
-        <div style="font-size:0.82rem; font-weight:700; color:var(--primary);">Prompt activo actualmente:</div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--primary);">Prompt activo:</div>
         <div id="activeSummaryPromptInfo" style="font-size:0.9rem; font-weight:600; color:var(--text);">Sin prompt cargado</div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input type="file" id="uploadSummaryPromptDocxInput" accept=".docx" style="display:none;" onchange="handleSummaryPromptDocxUpload(event)" />
-        <button type="button" class="btn-primary" onclick="document.getElementById('uploadSummaryPromptDocxInput').click()">📤 Subir nuevo prompt (.docx)</button>
-        <button type="button" class="btn-outline" onclick="downloadActiveSummaryPromptDocx()">⬇️ Descargar prompt actual</button>
+        <button type="button" class="btn-primary" onclick="document.getElementById('uploadSummaryPromptDocxInput').click()">Subir nuevo archivo</button>
       </div>
     </div>
     <div class="modal-footer">
@@ -6337,6 +6351,14 @@
     }
   }
 
+  function openSettingsModal() {
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function closeSettingsModal() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
   function openTemplateActionsModal() {
     document.getElementById('templateActionsModal').classList.add('open');
   }
@@ -7079,7 +7101,6 @@
           <div class="cand-name">${nombre}</div>
           <div class="cand-meta"><span>${contacto}</span>${stageHtml}</div>
           <div class="cand-actions">
-            <button type="button" class="btn-outline btn-sm" onclick="copyCandidateById('${c.id}', event)" title="Copiar" aria-label="Copiar">📋</button>
             <button type="button" class="btn-outline btn-sm" onclick="previewCandidateById('${c.id}', event)" title="Ver" aria-label="Ver">👁️</button>
             <button type="button" class="btn-primary btn-sm" onclick="downloadCandidateDocxById('${c.id}', event)" title="Descargar reporte en Word (.docx)" aria-label="Descargar reporte en Word (.docx)">📝</button>
             <button type="button" class="btn-outline btn-sm" onclick="copyInterviewMessageById('${c.id}', event)" title="Copiar formato de entrevista" aria-label="Copiar formato de entrevista">📅</button>
@@ -7150,16 +7171,6 @@
     if (!cand) return;
     document.getElementById('formattedOutput').textContent = buildFormattedString(cand);
     document.getElementById('previewModal').classList.add('open');
-  }
-
-  function copyCandidateById(id, event) {
-    if (event) event.stopPropagation();
-    const cand = candidates.find(c => c.id === id);
-    if (!cand) return;
-    const text = buildFormattedString(cand);
-    navigator.clipboard.writeText(text).then(() => {
-      showToast(`Formato de "${cand.datosGenerales?.dg_nombre || 'candidato'}" copiado`);
-    });
   }
 
   function closeModal() {
